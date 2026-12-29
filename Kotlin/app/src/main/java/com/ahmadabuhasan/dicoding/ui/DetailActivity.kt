@@ -2,85 +2,78 @@ package com.ahmadabuhasan.dicoding.ui
 
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.IntentCompat
 import com.ahmadabuhasan.dicoding.R
 import com.ahmadabuhasan.dicoding.databinding.ActivityDetailBinding
 import com.ahmadabuhasan.dicoding.model.Language
 import com.bumptech.glide.Glide
-import com.bumptech.glide.request.RequestOptions
 
 class DetailActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityDetailBinding
-    private var dataShare: String = ""
+    private var shareText = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityDetailBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        val data = if (Build.VERSION.SDK_INT >= 33) {
-            intent.getParcelableExtra("key_data", Language::class.java)
-        } else {
-            @Suppress("DEPRECATION")
-            intent.getParcelableExtra("key_data")
+        val language = IntentCompat.getParcelableExtra(
+            intent,
+            EXTRA_LANGUAGE,
+            Language::class.java
+        ) ?: run {
+            finish()
+            return
         }
 
-        if (supportActionBar != null) {
-            supportActionBar?.title = "Detail ${data?.name}"
-            supportActionBar?.setHomeButtonEnabled(true)
-            supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        supportActionBar?.apply {
+            title = getString(R.string.detail_title, language.name)
+            setDisplayHomeAsUpEnabled(true)
         }
 
-        if (data != null) {
-            Glide.with(applicationContext)
-                .load(data.image)
-                .apply(RequestOptions())
-                .into(binding.imgDetailPhoto)
+        Glide.with(binding.imgDetailPhoto)
+            .load(language.imageResId)
+            .into(binding.imgDetailPhoto)
 
-            binding.tvDetailName.text = data.name
-            binding.tvDetailDetail.text = data.detail
-            binding.tvDetailSkill.text = data.skill
+        binding.tvDetailName.text = language.name
+        binding.tvDetailDetail.text = language.description
+        binding.tvDetailSkill.text = language.requiredSkills
+        shareText = language.description
 
-            binding.btnDetailLink.setOnClickListener {
-                val i = Intent(Intent.ACTION_VIEW, Uri.parse(data.link))
-                startActivity(i)
-            }
-
-            dataShare = data.detail
+        binding.btnDetailLink.setOnClickListener {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(language.learningUrl)))
         }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.menu_detail, menu)
-        return super.onCreateOptionsMenu(menu)
+        return true
     }
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            R.id.action_share -> {
-                val sendIntent: Intent = Intent().apply {
-                    action = Intent.ACTION_SEND
-                    putExtra(Intent.EXTRA_TEXT, dataShare)
-                    type = "text/plain"
-                }
-
-                val shareIntent = Intent.createChooser(sendIntent, null)
-                startActivity(shareIntent)
-
-                return true
+    override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
+        R.id.action_share -> {
+            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                putExtra(Intent.EXTRA_TEXT, shareText)
+                type = "text/plain"
             }
-
-            android.R.id.home -> {
-                finish()
-                return true
-            }
-
-            else -> return super.onOptionsItemSelected(item)
+            startActivity(Intent.createChooser(sendIntent, getString(R.string.share)))
+            true
         }
+
+        android.R.id.home -> {
+            finish()
+            true
+        }
+
+        else -> super.onOptionsItemSelected(item)
+    }
+
+    companion object {
+        const val EXTRA_LANGUAGE = "extra_language"
     }
 }
