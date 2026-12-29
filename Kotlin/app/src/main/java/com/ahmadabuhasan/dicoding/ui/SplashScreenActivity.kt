@@ -13,23 +13,30 @@ import com.ahmadabuhasan.dicoding.databinding.ActivitySplashScreenBinding
 @SuppressLint("CustomSplashScreen")
 class SplashScreenActivity : AppCompatActivity() {
 
-    private lateinit var binding: ActivitySplashScreenBinding
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val openMainActivity = Runnable {
+        startActivity(Intent(this, MainActivity::class.java))
+        finish()
+    }
 
     @Suppress("DEPRECATION")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivitySplashScreenBinding.inflate(layoutInflater)
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE)
         window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+
+        val binding = ActivitySplashScreenBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        Handler(Looper.getMainLooper()).postDelayed({
-            startActivity(Intent(this@SplashScreenActivity, MainActivity::class.java))
-            finish()
-        }, LOADING)
+        mainHandler.postDelayed(openMainActivity, SPLASH_DURATION_MS)
+    }
+
+    override fun onDestroy() {
+        mainHandler.removeCallbacks(openMainActivity)
+        super.onDestroy()
     }
 
     companion object {
-        private const val LOADING = 2000L
+        private const val SPLASH_DURATION_MS = 2_000L
     }
 }
