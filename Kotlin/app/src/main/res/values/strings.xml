@@ -6,12 +6,14 @@
     <string name="about">About</string>
     <string name="about_me">About Me</string>
     <string name="detail_title">Detail %1$s</string>
+    <string name="language_overview">Tentang bahasa ini</string>
+    <string name="detail_image_content_description">Ikon bahasa pemrograman</string>
     <string name="share">Share</string>
 
-    <string name="skill">Skills Needed:</string>
-    <string name="link">Learn</string>
+    <string name="skill">Kemampuan yang disarankan</string>
+    <string name="link">Pelajari lebih lanjut</string>
 
     <string name="my_name">Ahmad Abu Hasan</string>
     <string name="my_email">ahmadabuhasan@mhs.stmik-yadika.ac.id</string>
-    <string name="account">My Dicoding</string>
+    <string name="account">Lihat profil Dicoding</string>
 </resources>
