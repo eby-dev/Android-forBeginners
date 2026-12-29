@@ -1,14 +1,14 @@
 package com.ahmadabuhasan.dicoding.model
 
 import android.os.Parcelable
-
+import androidx.annotation.DrawableRes
 import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class Language(
-    var name: String = "",
-    var detail: String = "",
-    var skill: String = "",
-    var link: String = "",
-    var image: Int = 0
+    val name: String,
+    val description: String,
+    val requiredSkills: String,
+    val learningUrl: String,
+    @DrawableRes val imageResId: Int
 ) : Parcelable
