@@ -3,8 +3,9 @@
 
     <string name="name">Name</string>
     <string name="detail">Detail</string>
-    <string name="source">Source</string>
     <string name="about">About</string>
+    <string name="about_me">About Me</string>
+    <string name="detail_title">Detail %1$s</string>
     <string name="share">Share</string>
 
     <string name="skill">Skills Needed:</string>
